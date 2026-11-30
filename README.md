@@ -8,7 +8,7 @@ It can temporarily turn off Wi-Fi, Bluetooth and supported background services w
 
 <p align="center">
   <a href="https://github.com/Baggio94/SleepManager/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Baggio94/SleepManager?style=for-the-badge&amp;label=Stars&amp;labelColor=1A1B20&amp;color=2A4174" height="26"></a>
-  <a href="https://github.com/Baggio94/SleepManager/releases"><img alt="Downloads of SleepManager APK across all releases" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FBaggio94%2FSleepManager%2Fmain%2F.github%2Fbadges%2Fapk-downloads.json&amp;style=for-the-badge&amp;label=DOWNLOADS&amp;labelColor=1A1B20" height="26"></a>
+  <a href="https://github.com/Baggio94/SleepManager/releases"><img alt="Downloads of SleepManager APK across all releases" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FBaggio94%2FSleepManager%2Fmain%2F.github%2Fbadges%2Fapk-downloads.json&amp;style=for-the-badge&amp;label=DOWNLOADS&amp;labelColor=1A1B20&amp;cacheSeconds=300&amp;v=40391" height="26"></a>
   <a href="https://baggio94.github.io/SleepManager/"><img alt="SleepManager website" src="https://img.shields.io/badge/Website-SleepManager-2A4174?style=for-the-badge&amp;labelColor=1A1B20" height="26"></a>
   <a href="LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/License-GPL--3.0-2A4174?style=for-the-badge&amp;labelColor=1A1B20" height="26"></a>
 </p>
@@ -17,13 +17,14 @@ It can temporarily turn off Wi-Fi, Bluetooth and supported background services w
 
 - Turn **Wi-Fi** and **Bluetooth** off during sleep and restore them safely on wake.
 - Enable **Android Battery Saver** during sleep on supported devices and restore its previous state on wake.
-- Manage **Syncthing-Fork, BasicSync, RAOfflineProxy, Tailscale and JamesDSP** during sleep and wake.
+- Manage **Syncthing-Fork, BasicSync, RAOfflineProxy, Tailscale, JamesDSP and Key Mapper 4.7+** during sleep and wake.
 - Run optional syncs **before sleep, after wake or periodically while sleeping** with supported providers.
 - Track sleep battery drain, measured mAh use, deep sleep, drain rate and standby estimates.
 - Protect compatible **clamshell handhelds** from closed-lid false wakes.
 - Add clamshell-specific **lid, dock, power-button and Charging Separation** behavior on supported devices.
 - Use optional **grace periods, custom delays, battery, charging, Battery Saver and schedule conditions** to control when sleep actions run.
 - Keep a detailed **Activity log** and generate copyable diagnostics for troubleshooting.
+- Keep the **Home screen responsive** with lightweight background live-status checks that refresh only changed sections.
 - Check, download, verify and install stable **SleepManager and Helper updates** directly from the app.
 
 SleepManager is designed mainly for Android gaming handhelds such as **AYN**, **Retroid**, **ANBERNIC**, **AYANEO** and **KONKR** devices, but it also works on regular Android phones and tablets.
@@ -117,7 +118,7 @@ For reliable background restart on Android 12+, set RAOfflineProxy **Battery usa
 
 **Settings → Apps → RAOfflineProxy → Battery usage → Unrestricted**
 
-RAOfflineProxy **v2.0.0-alpha1 or newer** is required for SleepManager integration.
+RAOfflineProxy **v2.0.0-alpha1 or newer** exposing Automation API v1, v2 or v3 is supported by SleepManager 0.8.1.
 
 ### Tailscale
 
@@ -132,6 +133,18 @@ SleepManager can turn supported JamesDSP builds **OFF during sleep** and **ON ag
 Supported apps include **JamesDSP Manager** and **RootlessJamesDSP**.
 
 Unlike the other state-aware integrations, JamesDSP does not currently expose a reliable power-state query, so SleepManager uses explicit OFF/ON control when this integration is enabled.
+
+### Key Mapper
+
+With **Key Mapper 4.7.0 or newer**, SleepManager can pause active key mappings during sleep and resume them on wake.
+
+- Install or update Key Mapper, then enable **Key Mapper** under **App Integrations** in SleepManager. The integration is **off by default**.
+- SleepManager uses Key Mapper's mapping-state broadcasts to check whether mappings are **Running** or **Paused** before taking action.
+- If mappings were already paused manually, SleepManager leaves them paused, including after wake.
+- If the current mapping state has not yet been reported, SleepManager makes **no automatic pause request**. Open Key Mapper to let it announce its state before testing.
+- SleepManager pauses/resumes mappings through Key Mapper's supported interface. It does **not** disable Key Mapper's accessibility service, stop its process or remove mappings.
+
+Only Key Mapper **4.7.0+** exposes the state API needed for this integration. Older versions are not compatible.
 
 ## Advanced Sync Behavior
 
@@ -190,6 +203,7 @@ Use **Copy log** to generate a detailed diagnostic report that includes:
 - Multi-cycle sleep/wake history and false-wake information
 - System and memory snapshots captured for diagnostic cycles
 - BasicSync runtime state and sync counters when available
+- Key Mapper integration setting, observed mapping state and owned restoration status when available
 - RAOfflineProxy runtime, queue, pending-award and restore state when available
 - Recent SleepManager activity
 - Recent Android process-exit information on Android 11+ when available
@@ -232,6 +246,7 @@ On devices that need it, the **SleepManager Compatibility Helper** handles Wi-Fi
 - Recent compatible **AYN and Retroid** devices use direct Wi-Fi/Bluetooth control automatically and do **not** require the Helper
 - Other devices use the **SleepManager Compatibility Helper** for Wi-Fi and Bluetooth control
 - RAOfflineProxy **v2.0.0-alpha1 or newer** for SleepManager integration
+- Key Mapper **4.7.0 or newer** for optional state-aware mapping pause/resume
 - Main package: `com.med.sleepmanager`
 - Helper package: `com.med.sleepmanager.helper`
 - Clamshell-specific controls appear only when a compatible lid sensor and the required hardware support are detected
@@ -279,6 +294,12 @@ SleepManager reconnects Tailscale only when it performed the sleep disconnect.
 ### JamesDSP Does Not Switch State
 
 Make sure a supported **JamesDSP Manager** or **RootlessJamesDSP** build is installed and that the JamesDSP integration is enabled in SleepManager.
+
+### Key Mapper Does Not Pause or Resume Mappings
+
+Confirm that **Key Mapper 4.7.0+** is installed, its accessibility service is enabled, and the **Key Mapper** switch is enabled under SleepManager's App Integrations.
+
+Open Key Mapper once if SleepManager shows the mapping state as **Unknown**. SleepManager deliberately avoids pausing mappings until Key Mapper has reported their state. Look for **Key Mapper pause requested** and **Key Mapper state restored** events in SleepManager's Activity log. These messages confirm the commands were requested; check Key Mapper's own **Running / Paused** status to verify that they took effect.
 
 ### Closed-Lid Protection Does Not Work
 
