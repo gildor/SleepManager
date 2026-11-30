@@ -2,7 +2,23 @@
 
 This contribution adds recording and session reconstruction only. It does not
 change the UI, foreground UI refresh, sleep/wake policy, Helper protocol or existing
-battery averages. A later dashboard can consume this history after the UI work is rebased.
+battery averages. The branch includes upstream 0.8.1 and its background Home refresh;
+a later dashboard can consume this history through that refresh infrastructure.
+
+## Upstream integration and test installs
+
+Updated against upstream `main` at `8547469` on 30 November 2026, including the
+0.8.0 Home refresh and Key Mapper integration, and 0.8.1 RAOfflineProxy API v3
+support. History hooks still follow the service's accepted/protected wake decisions
+and remain independent of the foreground Home refresh. This branch does not yet
+add a history viewer or charts.
+
+The official signing identity is unchanged. Test builds use the repository's
+emulator test key (`.github/emulator-test-signing.jks.b64`), matching the November
+history test build. Keep that key consistent for the app, Helper and instrumentation
+APK. A 0.8.1 test build can update the earlier 0.7.3 history test build while retaining
+local settings and history; it cannot update an official release signed with the
+maintainer's key. Uninstalling the app removes its local settings and history.
 
 ## Recorded observations
 
