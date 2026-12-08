@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -84,10 +85,16 @@ def main():
     try:
         adb("shell", "wm", "user-rotation", "lock", "1")
         tree = hierarchy()
-        assert "Battery history" in text(tree)
-        assert "Green = awake" in text(tree) and "Blue = standby" in text(tree)
         screenshot = subprocess.run(command + ["exec-out", "screencap", "-p"], capture_output=True, check=True, timeout=15).stdout
         (OUTPUT / "demo-landscape.png").write_bytes(screenshot)
+        assert tree.get("rotation") == "1", "Device did not rotate to landscape."
+        assert screenshot.startswith(b"\x89PNG\r\n\x1a\n"), "Expected a PNG screenshot."
+        width, height = struct.unpack(">II", screenshot[16:24])
+        assert width > height, "Landscape screenshot is still portrait."
+        assert "Battery history" in text(tree)
+        # Android groups the visual legend under its aria-label; the chart's
+        # accessible description carries the actual color/state meanings.
+        assert "Green means awake, blue means standby" in text(tree)
     finally:
         adb("shell", "wm", "user-rotation", "free", check=False)
     current = status()
