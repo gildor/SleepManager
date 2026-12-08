@@ -45,13 +45,15 @@ charging with a closed lid and a tracking gap on the third day. Each day has dis
 usage timings, durations, battery load, power and dock schedules. A direct range
 selector offers the last 24 hours or seven days and applies immediately. No wrapper
 dialog, custom date fields or confirmation step is needed for the seven-day fixture.
-Chart selection, adjacent
-period navigation, zoom, keyboard navigation and reset are interactive.
+Chart selection, adjacent period navigation, zoom, keyboard navigation and reset
+are interactive.
 
 The landscape layout keeps the trend compact: a solid battery line, three percentage
 guides, an explicitly labelled green Awake / blue Standby track, and permanent Power,
 Dock and Lid open tracks. There are no layer toggles, day-button rows or named
-usage categories. Interval-average drain remains in expanded details.
+usage categories. Previous, Zoom and Next share one compact control group. Selected
+period details show duration, battery change and power/dock/lid context directly;
+the demo has no expandable statistics, rate or mAh estimates.
 
 The visible demo badge, notes and session details identify all measurements as
 simulated. The screen never reads recorded history, imported diagnostic fixtures or

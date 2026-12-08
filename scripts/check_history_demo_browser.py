@@ -46,8 +46,6 @@ def main():
         page.screenshot(path=str(args.output / "thor-landscape.png"), full_page=True)
         chart_tap(6 * 1440 + 419)
         assert page.locator("#duration").inner_text() == "2m"
-        page.locator("#statistics summary").click()
-        assert "Too brief" in page.locator("#rate").inner_text()
         chart_tap(6 * 1440 + 1110)
         assert "18:00–20:00" in page.locator("#selection-title").inner_text()
         assert page.locator("#loss").inner_text().startswith("+")
@@ -75,7 +73,8 @@ def main():
         assert page.locator("#awake-total").inner_text() == "4h 12m"
         page.locator("#reset").click()
         assert page.locator("#duration").inner_text() == "40m"
-        assert not page.locator("#statistics").evaluate("e => e.open")
+        assert page.locator("#statistics, details").count() == 0
+        assert page.locator(".navigation #zoom").count() == 1
         page.locator("#chart").focus()
         page.keyboard.press("ArrowRight")
         assert page.locator("#selection-title").inner_text().startswith("Standby")
