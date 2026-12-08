@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnAttach
 
 /** Offline, simulated dashboard. Never starts automation or writes recorded history. */
 class HistoryDemoActivity : Activity() {
@@ -22,9 +23,13 @@ class HistoryDemoActivity : Activity() {
         val background = Color.rgb(16, 21, 29)
         val root = FrameLayout(this).apply { setBackgroundColor(background) }
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowCompat.getInsetsController(window, root).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+        // API 35 does not create the decor view in setDecorFitsSystemWindows.
+        // Wait for attachment before requesting its insets controller.
+        root.doOnAttach {
+            WindowCompat.getInsetsController(window, it).apply {
+                isAppearanceLightStatusBars = false
+                isAppearanceLightNavigationBars = false
+            }
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(

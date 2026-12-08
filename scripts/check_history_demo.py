@@ -93,14 +93,16 @@ def capture_failure():
         return
     command = [executable, "-s", serial]
     for filename, arguments in [
+        ("failure-crash.txt", ["logcat", "-b", "crash", "-d"]),
         ("failure-logcat.txt", ["logcat", "-d", "-t", "1500"]),
+        ("failure-exit-info.txt", ["shell", "dumpsys", "activity", "exit-info", PACKAGE]),
         ("failure-activities.txt", ["shell", "dumpsys", "activity", "activities"]),
         ("failure-windows.txt", ["shell", "dumpsys", "window", "windows"]),
     ]:
         try:
             result = subprocess.run(command + arguments, capture_output=True, text=True, timeout=15)
             (OUTPUT / filename).write_text(result.stdout + result.stderr)
-            if filename == "failure-logcat.txt":
+            if filename in ("failure-crash.txt", "failure-logcat.txt"):
                 lines = result.stdout.splitlines()
                 for index, line in enumerate(lines):
                     if "FATAL EXCEPTION" in line:
