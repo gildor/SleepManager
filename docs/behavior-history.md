@@ -1,9 +1,10 @@
 # Behavior and battery history
 
-This contribution adds recording and session reconstruction only. It does not
-change the UI, foreground UI refresh, sleep/wake policy, Helper protocol or existing
-battery averages. The branch includes upstream 0.8.1 and its background Home refresh;
-a later dashboard can consume this history through that refresh infrastructure.
+The production contribution adds recording and session reconstruction. It does not
+change the production UI, foreground UI refresh, sleep/wake policy, Helper protocol
+or existing battery averages. The branch includes upstream 0.8.1 and its background
+Home refresh. The separate history test APK also includes an offline dashboard demo;
+connecting a production dashboard to recorded data remains a later step.
 
 ## Upstream integration and test installs
 
@@ -32,7 +33,46 @@ The history copy does not use the official Compatibility Helper or automatically
 check for official-package updates. On a supported Thor it can use the direct
 radio backend when testing automation. A fresh install leaves setup and automation
 disabled; do not run two copies managing the same controls at once. Installing the
-preview does not migrate settings, enable automation or add charts.
+preview does not migrate settings or enable automation. Its launcher opens a demo
+dashboard immediately, with no setup or permissions required.
+
+### Offline dashboard demo
+
+The history-only `HistoryDemoActivity` displays the bundled HTML/SVG interaction
+prototype from `app/src/history/assets/history-demo.html`. It includes a sample week,
+a two-minute opening, longer usage, overnight standby, suppressed wakes, docked
+charging with a closed lid and a tracking gap on the third day. Today/seven days,
+session selection, zoom, context toggles, keyboard navigation and reset are interactive.
+Battery level is the primary chart; interval-average drain remains in expanded details.
+
+The visible demo badge, notes and session details identify all measurements as
+simulated. The screen never reads recorded history, imported diagnostic fixtures or
+live battery state, and never writes sample observations into the history database.
+The WebView loads only bundled content; network, file/content access, navigation
+and JavaScript-to-native bridges are unavailable. No service or automation is started.
+The original setup Activity remains in the test APK but is not its launcher. Normal
+debug and release launchers remain unchanged.
+
+Optional browser checks require Playwright and its Chromium installation:
+
+```sh
+python3 scripts/check_history_demo_browser.py \
+  --html app/src/history/assets/history-demo.html --output build/history-demo-browser
+```
+
+The emulator workflow also installs the history APK alongside the canonical app,
+checks the demo launcher and accessible UI, switches to seven days and resets,
+then verifies automation stays disabled and no history database was created:
+
+```sh
+gradle :app:assembleHistory
+ADB_SERIAL=emulator-5554 python3 scripts/check_history_demo.py
+```
+
+That smoke check expects a fresh preview and an already installed canonical app;
+it preserves both canonical packages and does not clear existing app data.
+
+### Optional official-data fixture
 
 The official release disables Android backups and is not debuggable, so ordinary
 ADB access cannot copy its private preferences or database. Its **Activity → Copy

@@ -14,6 +14,7 @@ on:
       - "dev/**"
     paths:
       - "app/src/main/**"
+      - "app/src/history/**"
       - "app/src/androidTest/**"
       - "helper/src/main/**"
       - "app/build.gradle.kts"
@@ -24,6 +25,7 @@ on:
       - "scripts/test_helper_version_compatibility.sh"
       - "scripts/run_ci_real_e2e.sh"
       - "scripts/run_ci_helper_compatibility.sh"
+      - "scripts/check_history_demo.py"
       - ".github/workflows/responsive-ui.yml"
 
 permissions:
@@ -98,7 +100,10 @@ jobs:
             -noaudio
             -no-boot-anim
             -gpu swiftshader_indirect
-          script: ADB_SERIAL=emulator-5554 SKIP_STATIC=1 ./scripts/test_emulator_regression.sh
+          script: |
+            ADB_SERIAL=emulator-5554 SKIP_STATIC=1 ./scripts/test_emulator_regression.sh
+            gradle :app:assembleHistory
+            ADB_SERIAL=emulator-5554 python3 scripts/check_history_demo.py
 
       - name: Print instrumentation results
         if: always()
@@ -114,6 +119,7 @@ jobs:
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
             build/emulator-regression/
+            build/history-demo-smoke/
           if-no-files-found: warn
           retention-days: 14
 
