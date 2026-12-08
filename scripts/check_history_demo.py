@@ -74,10 +74,8 @@ def main():
     assert "4h 12m" in text(tree)
     screenshot = subprocess.run(command + ["exec-out", "screencap", "-p"], capture_output=True, check=True, timeout=15).stdout
     (OUTPUT / "demo-phone.png").write_bytes(screenshot)
-    tap("Choose time range")
-    tap("Range")
+    tap("Time range")
     tap("Last 7 days")
-    tap("Apply range")
     assert "28h 33m" in text(hierarchy())
     tap("Reset demo")
     assert "4h 12m" in text(hierarchy())

@@ -42,8 +42,10 @@ The history-only `HistoryDemoActivity` displays the bundled HTML/SVG interaction
 prototype from `app/src/history/assets/history-demo.html`. It includes a sample week,
 a two-minute opening, longer usage, overnight standby, suppressed wakes, docked
 charging with a closed lid and a tracking gap on the third day. Each day has distinct
-usage timings, durations, battery load, power and dock schedules. A separate range
-picker offers the last 24 hours, seven days and custom dates. Chart selection, adjacent
+usage timings, durations, battery load, power and dock schedules. A direct range
+selector offers the last 24 hours or seven days and applies immediately. No wrapper
+dialog, custom date fields or confirmation step is needed for the seven-day fixture.
+Chart selection, adjacent
 period navigation, zoom, keyboard navigation and reset are interactive.
 
 The landscape layout keeps the trend compact: a solid battery line, three percentage

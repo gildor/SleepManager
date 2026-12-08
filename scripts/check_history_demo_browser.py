@@ -25,9 +25,7 @@ def main():
         page.set_content(args.html.read_text(encoding="utf-8"), wait_until="load")
 
         def choose_range(value):
-            page.locator("#range-picker").click()
-            page.locator("#range-preset").select_option(value)
-            page.get_by_role("button", name="Apply range", exact=True).click()
+            page.locator("#range-picker").select_option(value)
 
         def chart_tap(time):
             point = page.locator("#chart").evaluate("""(e,t) => {
@@ -58,7 +56,7 @@ def main():
         assert page.evaluate("windowEnd - windowStart") == 180
         page.locator("#zoom").click()
         choose_range("week")
-        assert page.locator("#range-picker").inner_text() == "Last 7 days ▾"
+        assert page.locator("#range-picker").input_value() == "week"
         assert page.locator("#awake-total").inner_text() != "4h 12m"
         # Every day must have a different usage schedule, rather than a repeated template.
         schedules = page.evaluate("configs.map(c=>JSON.stringify(c.awake))")
@@ -71,17 +69,10 @@ def main():
         for line in page.locator("#chart [data-battery-segment]").evaluate_all("es => es.map(e => e.getAttribute('d'))"):
             coords = [float(v) for v in re.findall(r"-?[0-9.]+", line)]
             assert not (coords[0] < sum(gap) and coords[2] > gap[0])
-        page.locator("#range-picker").click()
-        page.locator("#range-preset").select_option("custom")
-        dates = page.evaluate("dates.map(dateInput)")
-        page.locator("#range-from").fill(dates[4])
-        page.locator("#range-to").fill(dates[2])
-        page.get_by_role("button", name="Apply range", exact=True).click()
-        assert "on or after" in page.locator("#range-error").inner_text()
-        page.locator("#range-to").fill(dates[5])
-        page.get_by_role("button", name="Apply range", exact=True).click()
-        assert page.evaluate("windowEnd-windowStart") == 2880
-        assert not page.locator("#range-dialog").is_visible()
+        assert page.locator("#range-picker option").all_text_contents() == ["Last 24 hours", "Last 7 days"]
+        assert page.locator("dialog, input[type=date]").count() == 0
+        choose_range("day")
+        assert page.locator("#awake-total").inner_text() == "4h 12m"
         page.locator("#reset").click()
         assert page.locator("#duration").inner_text() == "40m"
         assert not page.locator("#statistics").evaluate("e => e.open")
