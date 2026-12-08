@@ -14,7 +14,7 @@
 <div class="legend" aria-label="Activity colors"><span><i class="key awake"></i>Green = awake</span><span><i class="key standby"></i>Blue = standby</span><span>◆ Protected wake</span></div>
 <svg id="chart" viewBox="0 0 800 220" role="img" tabindex="0" aria-labelledby="chart-title chart-desc"></svg>
 <div class="selection" aria-live="polite"><div class="selection-head"><h2 id="selection-title"></h2><div class="navigation" aria-label="Period controls"><button id="previous" aria-label="Previous period">←</button><button id="zoom" aria-label="Zoom to selection" aria-pressed="false">Zoom</button><button id="next" aria-label="Next period">→</button></div></div>
-<div class="facts"><div><strong id="duration"></strong> <span id="duration-label">duration</span></div><div><strong id="loss"></strong> <span id="loss-label">battery used</span></div><div id="battery-range"></div></div>
+<div class="facts"><div><strong id="duration"></strong> <span id="duration-label">duration</span></div><div id="battery-range"></div></div>
 <p id="selection-context" class="context"></p>
 </div>
 </section>
@@ -89,15 +89,13 @@ function render(){
  if(span>2000){for(let d=Math.floor(start/1440);d<=Math.floor((end-1)/1440);d++){const t=Math.max(start+span*.035,Math.min(end-span*.035,d*1440+720));s+=`<text x="${x(t)}" y="${axis}" text-anchor="middle" fill="#adbbcd" font-size="10">${dayName(d)}</text>`;}}
  else for(let i=0;i<=4;i++){const t=start+span*i/4;s+=`<text x="${x(t)}" y="${axis}" text-anchor="${i===0?'start':i===4?'end':'middle'}" fill="#adbbcd" font-size="10">${format(Math.round(t)%1440)}</text>`;}
  chart.setAttribute('viewBox',`0 0 ${width} ${height}`);chart.innerHTML=s;
- const a=session.a,b=session.b,unknown=session.state==='Unknown',powered=power.some(([lo,hi])=>overlap(a,b,lo,hi)>0);
- const delta=batteryAt(b)-batteryAt(a),visible=visiblePeriods(),index=visible.findIndex(([,i])=>i===selection);
+ const a=session.a,b=session.b,unknown=session.state==='Unknown';
+ const visible=visiblePeriods(),index=visible.findIndex(([,i])=>i===selection);
  document.getElementById('awake-total').textContent=duration(periods.filter(p=>p.state==='Awake').reduce((sum,p)=>sum+overlap(p.a,p.b,rangeStart,rangeEnd),0));
  document.getElementById('wake-total').textContent=wakes.filter(t=>t>=rangeStart&&t<rangeEnd).length;
  document.getElementById('selection-title').textContent=session.state+' · '+stamp(a)+'–'+(Math.floor(a/1440)===Math.floor(b/1440)?format(b%1440):stamp(b));
  document.getElementById('duration').textContent=duration(b-a);document.getElementById('duration-label').textContent=unknown?'unobserved':'duration';
- document.getElementById('loss').textContent=unknown?'Unavailable':(delta>0?'+':'')+amount(Math.abs(delta))+' pp';
- document.getElementById('loss-label').textContent=unknown?'battery change':powered?(delta>=0?'net battery gain':'net battery loss'):'battery used';
- document.getElementById('battery-range').textContent=unknown?'':amount(batteryAt(a))+'% → '+amount(batteryAt(b))+'%';
+ document.getElementById('battery-range').textContent=unknown?'Battery unavailable':amount(batteryAt(a))+'% → '+amount(batteryAt(b))+'%';
  const changes=(intervals,yes,no)=>{const count=intervals.reduce((n,[lo,hi])=>n+overlap(a,b,lo,hi),0);return count===0?no:count>=b-a?yes:yes+' / '+no;};
  document.getElementById('selection-context').textContent=unknown?'Tracking gap · battery change is not assigned to activity':changes(power,'Plugged in','On battery')+' · '+changes(dock,'Docked','Undocked')+' · '+changes(lidOpen,'Lid open','Lid closed');
  document.getElementById('range-picker').value=range;

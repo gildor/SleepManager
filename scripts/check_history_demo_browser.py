@@ -48,7 +48,8 @@ def main():
         assert page.locator("#duration").inner_text() == "2m"
         chart_tap(6 * 1440 + 1110)
         assert "18:00–20:00" in page.locator("#selection-title").inner_text()
-        assert page.locator("#loss").inner_text().startswith("+")
+        start_battery, end_battery = [float(v) for v in re.findall(r"[0-9.]+", page.locator("#battery-range").inner_text())]
+        assert end_battery > start_battery
         assert "Docked" in page.locator("#selection-context").inner_text()
         page.locator("#zoom").click()
         assert page.evaluate("windowEnd - windowStart") == 180

@@ -52,7 +52,8 @@ The landscape layout keeps the trend compact: a solid battery line, three percen
 guides, an explicitly labelled green Awake / blue Standby track, and permanent Power,
 Dock and Lid open tracks. There are no layer toggles, day-button rows or named
 usage categories. Previous, Zoom and Next share one compact control group. Selected
-period details show duration, battery change and power/dock/lid context directly;
+period details show duration, one start → end battery readout and power/dock/lid
+context directly. There is no duplicate battery-used amount or percentage-point label;
 the demo has no expandable statistics, rate or mAh estimates.
 
 The visible demo badge, notes and session details identify all measurements as
