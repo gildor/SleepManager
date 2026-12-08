@@ -58,6 +58,7 @@ def main():
     adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
     adb("shell", "wm", "dismiss-keyguard")
     launch = adb("shell", "am", "start", "-W", "-n", ACTIVITY)
+    (OUTPUT / "launch.txt").write_text(launch.stdout + launch.stderr)
     assert "Status: ok" in launch.stdout, launch.stdout + launch.stderr
     deadline = time.monotonic() + 35
     while True:
@@ -83,5 +84,39 @@ def main():
     print("PASS: demo launcher, week/reset, coexistence, no automation and no sample history database")
 
 
+def capture_failure():
+    """Keep evidence even if the app crashes before its accessibility tree appears."""
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    executable = shutil.which("adb") or str(Path(os.environ.get("ANDROID_HOME", "")) / "platform-tools/adb")
+    serial = os.environ.get("ADB_SERIAL") or os.environ.get("ANDROID_SERIAL")
+    if not serial:
+        return
+    command = [executable, "-s", serial]
+    for filename, arguments in [
+        ("failure-logcat.txt", ["logcat", "-d", "-t", "1500"]),
+        ("failure-activities.txt", ["shell", "dumpsys", "activity", "activities"]),
+        ("failure-windows.txt", ["shell", "dumpsys", "window", "windows"]),
+    ]:
+        try:
+            result = subprocess.run(command + arguments, capture_output=True, text=True, timeout=15)
+            (OUTPUT / filename).write_text(result.stdout + result.stderr)
+            if filename == "failure-logcat.txt":
+                lines = result.stdout.splitlines()
+                for index, line in enumerate(lines):
+                    if "FATAL EXCEPTION" in line:
+                        print("\n".join(lines[index:index + 24]), flush=True)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            print("Diagnostic capture failed:", filename, type(error).__name__, flush=True)
+    try:
+        result = subprocess.run(command + ["exec-out", "screencap", "-p"], capture_output=True, check=True, timeout=15)
+        (OUTPUT / "failure-screen.png").write_bytes(result.stdout)
+    except (OSError, subprocess.SubprocessError) as error:
+        print("Screenshot capture failed:", type(error).__name__, flush=True)
+
+
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        capture_failure()
+        raise
