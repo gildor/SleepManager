@@ -41,9 +41,15 @@ dashboard immediately, with no setup or permissions required.
 The history-only `HistoryDemoActivity` displays the bundled HTML/SVG interaction
 prototype from `app/src/history/assets/history-demo.html`. It includes a sample week,
 a two-minute opening, longer usage, overnight standby, suppressed wakes, docked
-charging with a closed lid and a tracking gap on the third day. Today/seven days,
-session selection, zoom, context toggles, keyboard navigation and reset are interactive.
-Battery level is the primary chart; interval-average drain remains in expanded details.
+charging with a closed lid and a tracking gap on the third day. Each day has distinct
+usage timings, durations, battery load, power and dock schedules. A separate range
+picker offers the last 24 hours, seven days and custom dates. Chart selection, adjacent
+period navigation, zoom, keyboard navigation and reset are interactive.
+
+The landscape layout keeps the trend compact: a solid battery line, three percentage
+guides, an explicitly labelled green Awake / blue Standby track, and permanent Power,
+Dock and Lid open tracks. There are no layer toggles, day-button rows or named
+usage categories. Interval-average drain remains in expanded details.
 
 The visible demo badge, notes and session details identify all measurements as
 simulated. The screen never reads recorded history, imported diagnostic fixtures or
@@ -61,7 +67,8 @@ python3 scripts/check_history_demo_browser.py \
 ```
 
 The emulator workflow also installs the history APK alongside the canonical app,
-checks the demo launcher and accessible UI, switches to seven days and resets,
+checks the demo launcher and accessible UI, uses the range picker, rotates to landscape
+and resets,
 then verifies automation stays disabled and no history database was created:
 
 ```sh

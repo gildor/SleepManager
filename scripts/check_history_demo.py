@@ -67,20 +67,34 @@ def main():
             break
         assert time.monotonic() < deadline, "Bundled demo did not render."
         time.sleep(0.4)
-    assert "92.6%" in text(tree)
+    assert "Battery history" in text(tree)
+    assert "4h 12m" in text(tree)
     screenshot = subprocess.run(command + ["exec-out", "screencap", "-p"], capture_output=True, check=True, timeout=15).stdout
     (OUTPUT / "demo-phone.png").write_bytes(screenshot)
-    tap("7 days")
-    assert "22h 24m" in text(hierarchy())
+    tap("Choose time range")
+    tap("Last 24 hours")
+    tap("Last 7 days")
+    tap("Apply range")
+    assert "28h 33m" in text(hierarchy())
     tap("Reset demo")
-    assert "3h 12m" in text(hierarchy())
+    assert "4h 12m" in text(hierarchy())
+    # Verify that the new permanent tracks survive Activity recreation in landscape.
+    try:
+        adb("shell", "wm", "user-rotation", "lock", "1")
+        tree = hierarchy()
+        assert "Battery history" in text(tree)
+        assert "Green = awake" in text(tree) and "Blue = standby" in text(tree)
+        screenshot = subprocess.run(command + ["exec-out", "screencap", "-p"], capture_output=True, check=True, timeout=15).stdout
+        (OUTPUT / "demo-landscape.png").write_bytes(screenshot)
+    finally:
+        adb("shell", "wm", "user-rotation", "free", check=False)
     current = status()
     assert current["enabled"] is False and current["serviceRunning"] is False, current
     adb("shell", "run-as", PACKAGE, "id")
     assert adb("shell", "run-as", PACKAGE, "test", "-e", "databases/behavior_history.db", check=False).returncode == 1
     assert adb("shell", "pm", "path", "com.med.sleepmanager").stdout.strip() == original
     assert adb("shell", "pm", "path", "com.med.sleepmanager.helper", check=False).stdout.strip() == helper
-    (OUTPUT / "results.json").write_text(json.dumps({"demo_rendered": True, "week_and_reset": True, "status": current, "canonical_packages_preserved": True, "sample_history_database_created": False}, indent=2))
+    (OUTPUT / "results.json").write_text(json.dumps({"demo_rendered": True, "range_picker_and_reset": True, "landscape_recreation": True, "status": current, "canonical_packages_preserved": True, "sample_history_database_created": False}, indent=2))
     print("PASS: demo launcher, week/reset, coexistence, no automation and no sample history database")
 
 
