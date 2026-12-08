@@ -31,11 +31,15 @@ class HelperProtocolManifestTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.contract = protocol_constants()
-        cls.app = ET.parse(APP_MANIFEST).getroot()
+        properties = (ROOT / "gradle.properties").read_text(encoding="utf-8")
+        cls.app_id = re.search(r"^SLEEPMANAGER_APP_ID=(.+)$", properties, re.MULTILINE).group(1).strip()
+        cls.app_source = APP_MANIFEST.read_text(encoding="utf-8")
+        cls.app = ET.fromstring(cls.app_source.replace("${applicationId}", cls.app_id))
         cls.helper = ET.parse(HELPER_MANIFEST).getroot()
 
     def test_protocol_parser_finds_required_contract_values(self):
         required = {
+            "MAIN_PACKAGE",
             "HELPER_PACKAGE",
             "PERMISSION",
             "PERMISSION_V2",
@@ -67,6 +71,21 @@ class HelperProtocolManifestTest(unittest.TestCase):
         self.assertIn(self.contract["PERMISSION"], used_permissions)
         self.assertIn(self.contract["PERMISSION_V2"], used_permissions)
         self.assertIn(self.contract["HELPER_PACKAGE"], queried_packages)
+
+    def test_history_copy_has_separate_permissions_and_provider_authorities(self):
+        self.assertEqual(self.app_id, self.contract["MAIN_PACKAGE"])
+        history_id = self.app_id + ".history"
+        history = ET.fromstring(self.app_source.replace("${applicationId}", history_id))
+        normal_permissions = {node.get(ANDROID_NAME) for node in self.app.findall("permission")}
+        history_permissions = {node.get(ANDROID_NAME) for node in history.findall("permission")}
+        self.assertIn(history_id + ".permission.CONTROL_HELPER", history_permissions)
+        self.assertFalse(normal_permissions & history_permissions)
+
+        authority = "{http://schemas.android.com/apk/res/android}authorities"
+        normal_providers = {node.get(authority) for node in self.app.findall("./application/provider")}
+        history_providers = {node.get(authority) for node in history.findall("./application/provider")}
+        self.assertEqual(history_providers, {history_id + ".fileprovider", history_id + ".status"})
+        self.assertFalse(normal_providers & history_providers)
 
 
     def test_helper_v2_command_service_is_signature_protected(self):
