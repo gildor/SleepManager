@@ -41,12 +41,14 @@ def main():
         return " ".join((node.get("text", "") + " " + node.get("content-desc", "")) for node in tree.iter("node"))
 
     def tap(label):
-        for node in hierarchy().iter("node"):
-            if node.get("text") == label or node.get("content-desc") == label:
-                bounds = [int(value) for value in re.findall(r"\d+", node.get("bounds", ""))]
-                if len(bounds) == 4 and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
-                    adb("shell", "input", "tap", str((bounds[0] + bounds[2]) // 2), str((bounds[1] + bounds[3]) // 2))
-                    return
+        matches = [node for node in hierarchy().iter("node")
+                   if node.get("text") == label or node.get("content-desc") == label]
+        # WebView exposes <select> by its label, alongside a non-clickable label node.
+        for node in sorted(matches, key=lambda node: node.get("clickable") != "true"):
+            bounds = [int(value) for value in re.findall(r"\d+", node.get("bounds", ""))]
+            if len(bounds) == 4 and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+                adb("shell", "input", "tap", str((bounds[0] + bounds[2]) // 2), str((bounds[1] + bounds[3]) // 2))
+                return
         raise AssertionError("Demo button not accessible: " + label)
 
     original = adb("shell", "pm", "path", "com.med.sleepmanager").stdout.strip()
@@ -72,7 +74,7 @@ def main():
     screenshot = subprocess.run(command + ["exec-out", "screencap", "-p"], capture_output=True, check=True, timeout=15).stdout
     (OUTPUT / "demo-phone.png").write_bytes(screenshot)
     tap("Choose time range")
-    tap("Last 24 hours")
+    tap("Range")
     tap("Last 7 days")
     tap("Apply range")
     assert "28h 33m" in text(hierarchy())
