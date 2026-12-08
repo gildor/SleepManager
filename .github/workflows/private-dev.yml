@@ -63,6 +63,8 @@ jobs:
             :app:lintDebug \
             :helper:lintDebug \
             :app:assembleDebug \
+            :app:lintHistory \
+            :app:assembleHistory \
             :helper:assembleDebug
 
       - name: Upload debug APKs
@@ -71,6 +73,7 @@ jobs:
           name: SleepManager-private-dev
           path: |
             app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/history/app-history.apk
             helper/build/outputs/apk/debug/helper-debug.apk
           if-no-files-found: error
           retention-days: 14

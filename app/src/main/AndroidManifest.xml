@@ -2,10 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <permission
-        android:name="com.med.sleepmanager.permission.CONTROL_HELPER"
+        android:name="${applicationId}.permission.CONTROL_HELPER"
         android:protectionLevel="signature" />
 
-    <uses-permission android:name="com.med.sleepmanager.permission.CONTROL_HELPER" />
+    <uses-permission android:name="${applicationId}.permission.CONTROL_HELPER" />
     <uses-permission android:name="com.med.sleepmanager.helper.permission.CONTROL" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -40,7 +40,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="SleepManager"
+        android:label="${appLabel}"
         android:supportsRtl="true"
         android:theme="@style/Theme.SleepManager">
 
@@ -89,7 +89,7 @@
             android:name=".qs.SleepManagerTileService"
             android:exported="true"
             android:icon="@drawable/ic_shield"
-            android:label="SleepManager"
+            android:label="${appLabel}"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

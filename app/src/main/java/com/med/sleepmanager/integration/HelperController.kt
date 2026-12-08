@@ -11,6 +11,7 @@ import android.util.Log
 import android.os.Build
 import android.os.PowerManager
 import com.med.sleepmanager.protocol.HelperProtocol
+import com.med.sleepmanager.BuildConfig
 
 data class HelperWifiControlAccess(
     val permissionGranted: Boolean,
@@ -21,7 +22,7 @@ data class HelperWifiControlAccess(
 
 object HelperController {
     @JvmField val PACKAGE = HelperProtocol.HELPER_PACKAGE
-    @JvmField val PERMISSION = HelperProtocol.PERMISSION
+    @JvmField val PERMISSION = "${BuildConfig.APPLICATION_ID}.permission.CONTROL_HELPER"
     @JvmField val PERMISSION_V2 = HelperProtocol.PERMISSION_V2
 
     private val ACTION_SLEEP = HelperProtocol.ACTION_SLEEP
@@ -75,6 +76,8 @@ object HelperController {
     @JvmField val PHASE_MAINTENANCE_WIFI = HelperProtocol.PHASE_MAINTENANCE_WIFI
 
     fun isInstalled(context: Context): Boolean {
+        // A separate history preview must not use the official app's Helper.
+        if (BuildConfig.HISTORY_PREVIEW) return false
         return try {
             context.packageManager.getPackageInfo(PACKAGE, 0)
             true

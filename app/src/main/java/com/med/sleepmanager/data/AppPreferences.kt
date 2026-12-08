@@ -2,6 +2,7 @@ package com.med.sleepmanager.data
 
 import android.content.Context
 import com.med.sleepmanager.api.SleepManagerStatusProvider
+import com.med.sleepmanager.BuildConfig
 
 object AppPreferences {
     private const val PREFS = "sleep_manager"
@@ -252,7 +253,8 @@ object AppPreferences {
     }
 
     fun automaticUpdateChecks(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_AUTOMATIC_UPDATE_CHECKS, true)
+        !BuildConfig.HISTORY_PREVIEW &&
+            prefs(context).getBoolean(KEY_AUTOMATIC_UPDATE_CHECKS, true)
 
     fun setAutomaticUpdateChecks(context: Context, value: Boolean) =
         prefs(context).edit().putBoolean(KEY_AUTOMATIC_UPDATE_CHECKS, value).apply()

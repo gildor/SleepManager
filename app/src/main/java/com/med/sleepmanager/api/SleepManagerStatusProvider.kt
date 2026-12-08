@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import com.med.sleepmanager.data.AppPreferences
 import com.med.sleepmanager.service.SleepManagerService
+import com.med.sleepmanager.BuildConfig
 import org.json.JSONObject
 
 /**
@@ -19,7 +20,7 @@ import org.json.JSONObject
  */
 class SleepManagerStatusProvider : ContentProvider() {
     companion object {
-        const val AUTHORITY = "com.med.sleepmanager.status"
+        const val AUTHORITY = BuildConfig.APPLICATION_ID + ".status"
         const val METHOD_STATUS = "status"
         const val RESULT_STATUS = "status"
         const val API_VERSION = 1

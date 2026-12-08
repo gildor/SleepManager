@@ -20,6 +20,39 @@ APK. A 0.8.1 test build can update the earlier 0.7.3 history test build while re
 local settings and history; it cannot update an official release signed with the
 maintainer's key. Uninstalling the app removes its local settings and history.
 
+### Separate device test copy
+
+`gradle :app:assembleHistory` builds `com.med.sleepmanager.history`, labelled
+**SleepManager History**. It can coexist with the official app and has its own
+data, FileProvider, status provider and signature permission. The normal debug
+and release identities are unchanged. Use the same test signing configuration as
+above for repeatable updates to this copy.
+
+The history copy does not use the official Compatibility Helper or automatically
+check for official-package updates. On a supported Thor it can use the direct
+radio backend when testing automation. A fresh install leaves setup and automation
+disabled; do not run two copies managing the same controls at once. Installing the
+preview does not migrate settings, enable automation or add charts.
+
+The official release disables Android backups and is not debuggable, so ordinary
+ADB access cannot copy its private preferences or database. Its **Activity → Copy
+log** report can still provide a real, read-only fixture for tests. After copying
+the report, open the importer included only in the history variant:
+
+```sh
+adb shell am start -n com.med.sleepmanager.history/com.med.sleepmanager.history.OfficialDiagnosticsFixtureActivity
+adb exec-out run-as com.med.sleepmanager.history cat files/official-diagnostics.txt > official-diagnostics.txt
+```
+
+The importer accepts only a clipboard item labelled `SleepManager log` whose text
+starts with `SleepManager diagnostics`, with a two-million-character size limit.
+It reads while its window is focused and saves the original report atomically in
+the test app's private files. It does not import settings, restore ownership,
+schedule actions or synthesize observations. The report can be incomplete when
+advanced diagnostics was disabled; missing battery samples, monotonic boundaries
+and context must remain unknown. Keep real device exports outside the public Git
+repository. The importer Activity is absent from normal debug and release APKs.
+
 ## Recorded observations
 
 `BehaviorHistoryRecorder` is owned by `SleepManagerService` while SleepManager is

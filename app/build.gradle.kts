@@ -123,6 +123,8 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["appLabel"] = "SleepManager"
+        buildConfigField("boolean", "HISTORY_PREVIEW", "false")
     }
 
     signingConfigs {
@@ -148,6 +150,15 @@ android {
             if (hasStableSigning) {
                 signingConfig = signingConfigs.getByName("stable")
             }
+        }
+
+        create("history") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".history"
+            versionNameSuffix = "-history"
+            manifestPlaceholders["appLabel"] = "SleepManager History"
+            buildConfigField("boolean", "HISTORY_PREVIEW", "true")
+            matchingFallbacks += "debug"
         }
     }
 
