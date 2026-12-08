@@ -64,6 +64,24 @@ and JavaScript-to-native bridges are unavailable. No service or automation is st
 The original setup Activity remains in the test APK but is not its launcher. Normal
 debug and release launchers remain unchanged.
 
+#### Demo screenshots
+
+The separate history preview uses bundled simulated data. These captures render
+that same bundled UI at a 760-pixel landscape width, matching the compact Thor layout.
+
+**24-hour overview:** battery trend aligned with awake/standby, power, dock and lid;
+the selected period shows its duration and start/end battery readings.
+
+![24-hour battery and activity demo with permanent power, dock and lid tracks](images/behavior-history-demo/24-hours.png)
+
+**Seven-day overview:** varied usage and charging patterns, with a hatched recording gap.
+
+![Seven-day demo showing varied usage, charging and a recording gap](images/behavior-history-demo/7-days.png)
+
+**Short opening, zoomed:** a two-minute wake remains distinct from the surrounding standby.
+
+![Zoomed two-minute opening between standby periods](images/behavior-history-demo/short-opening-zoom.png)
+
 Optional browser checks require Playwright and its Chromium installation:
 
 ```sh
